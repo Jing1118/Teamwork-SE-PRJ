@@ -1,0 +1,11 @@
+{
+ "ai_generated": true,
+ "model_authored": false,
+ "degraded": true,
+ "source": "ai_web.py",
+ "model": "deterministic-baseline",
+ "design_note": "[确定性降级，非模型亲笔] 由通用多形态前端骨架按当前规格参数化注入（全按钮语义可用、支持模糊查询与状态流转）",
+ "attempts": 0,
+ "errors": [],
+ "visual_engine": "ai_web.py"
+}

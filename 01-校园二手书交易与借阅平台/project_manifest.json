@@ -1,0 +1,349 @@
+{
+ "project": "校园二手书交易与借阅平台",
+ "generated_at": "2026-12-29 19:10:41",
+ "spec_version": "DESIGN-SPEC-GENERIC-V1",
+ "entry": "main.py",
+ "run": "python main.py",
+ "mode": "generic",
+ "features": [
+  {
+   "key": "user",
+   "label": "用户登录与注册",
+   "entity": "user",
+   "desc": "字段：学号、密码、角色；支持登录与新用户注册",
+   "business_rules": [
+    "输入合法性校验通过后才执行「用户登录与注册」业务处理"
+   ],
+   "acceptance": [
+    "正确密码登录成功并返回角色",
+    "错误密码连续失败要被拒绝"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "student_id",
+     "label": "学号",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "password",
+     "label": "密码",
+     "type": "password",
+     "required": true
+    },
+    {
+     "name": "role",
+     "label": "角色",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "登录校验",
+     "method": "POST",
+     "path": "/api/user/login",
+     "desc": "按账号查单条用户并校验密码，错误密码返回 401。",
+     "inputs": [
+      "student_id",
+      "password"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "注册用户",
+     "method": "POST",
+     "path": "/api/user/register",
+     "desc": "校验账号唯一性与密码规则后写入用户记录。",
+     "inputs": [
+      "student_id",
+      "password"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "book",
+   "label": "精选图书馆藏",
+   "entity": "book",
+   "desc": "字段：书名、作者、分类、库存数量、状态；支持馆藏检索与详情查询",
+   "business_rules": [
+    "输入合法性校验通过后才执行「精选图书馆藏」业务处理"
+   ],
+   "acceptance": [
+    "字段：书名、作者、分类、库存数量、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "book_title",
+     "label": "书名",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "author",
+     "label": "作者",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "category",
+     "label": "分类",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "quantity",
+     "label": "库存数量",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "可借阅",
+      "已借出",
+      "已下架"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "查询图书详情",
+     "method": "GET",
+     "path": "/api/book/detail",
+     "desc": "按书名或 ID 查询单条图书详情，查询不到要明确返回。",
+     "inputs": [
+      "book_title",
+      "author",
+      "category"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "搜索图书",
+     "method": "GET",
+     "path": "/api/book/search",
+     "desc": "按关键词在书名/作者/分类中模糊检索，返回匹配列表。",
+     "inputs": [
+      "book_title",
+      "author",
+      "category"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "borrow",
+   "label": "借阅与归还管理",
+   "entity": "borrow",
+   "desc": "字段：借阅人、书名、应还日期、状态；支持借阅登记与归还",
+   "business_rules": [
+    "输入合法性校验通过后才执行「借阅与归还管理」业务处理"
+   ],
+   "acceptance": [
+    "字段：借阅人、书名、应还日期、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "borrower",
+     "label": "借阅人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "book_title",
+     "label": "书名",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "due_date",
+     "label": "应还日期",
+     "type": "date",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "借阅中",
+      "已归还",
+      "已逾期"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "借阅图书",
+     "method": "POST",
+     "path": "/api/borrow/borrow",
+     "desc": "记录借阅人与应还日期，状态默认置为借阅中。",
+     "inputs": [
+      "borrower",
+      "book_title",
+      "due_date",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "归还图书",
+     "method": "PUT",
+     "path": "/api/borrow/return/<id>",
+     "desc": "按借阅记录 id 将状态更新为已归还，支持一键归还。",
+     "inputs": []
+    }
+   ]
+  },
+  {
+   "key": "order",
+   "label": "二手书交易订单",
+   "entity": "order",
+   "desc": "字段：订单标题、买家、金额、状态；支持下单与查询订单",
+   "business_rules": [
+    "输入合法性校验通过后才执行「二手书交易订单」业务处理"
+   ],
+   "acceptance": [
+    "字段：订单标题、买家、金额、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "title",
+     "label": "订单标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "buyer",
+     "label": "买家",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "amount",
+     "label": "金额",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "待支付",
+      "已支付",
+      "已完成",
+      "已取消"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "提交买书订单",
+     "method": "POST",
+     "path": "/api/order/purchase",
+     "desc": "校验买家与订单信息，生成订单记录并置为待支付。",
+     "inputs": [
+      "title",
+      "buyer",
+      "amount",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "查询我的订单",
+     "method": "GET",
+     "path": "/api/order/mine",
+     "desc": "按买家或状态筛选并返回匹配的订单列表。",
+     "inputs": [
+      "title",
+      "buyer",
+      "status"
+     ]
+    }
+   ]
+  }
+ ],
+ "feature_keys": [
+  "user",
+  "book",
+  "borrow",
+  "order"
+ ],
+ "modules": [
+  {
+   "path": "app/__init__.py",
+   "lines": 3
+  },
+  {
+   "path": "app/db.py",
+   "lines": 395
+  },
+  {
+   "path": "app/registry.py",
+   "lines": 49
+  },
+  {
+   "path": "app/server.py",
+   "lines": 289
+  },
+  {
+   "path": "app/features/__init__.py",
+   "lines": 2
+  },
+  {
+   "path": "app/features/book.py",
+   "lines": 97
+  },
+  {
+   "path": "app/features/borrow.py",
+   "lines": 75
+  },
+  {
+   "path": "app/features/order.py",
+   "lines": 87
+  },
+  {
+   "path": "app/features/user.py",
+   "lines": 90
+  }
+ ],
+ "tests": [
+  "test_T_1.py",
+  "test_T_2.py",
+  "test_T_3.py",
+  "test_T_4.py",
+  "test_acceptance.py",
+  "test_integration.py",
+  "test_negative.py",
+  "test_nonfunctional.py",
+  "test_usability.py"
+ ],
+ "tasks": [],
+ "issue_count": 0,
+ "issues": [],
+ "issue_verdict": {
+  "total": 0,
+  "by_class": {},
+  "by_level": {},
+  "runtime_blockers": 0,
+  "blocking": false,
+  "policy": "只有 runtime 类 blocker 阻塞收敛；spec 类属规格描述缺失，advisory 类属证据不足未核查，均如实入台账但不卡任务图"
+ }
+}

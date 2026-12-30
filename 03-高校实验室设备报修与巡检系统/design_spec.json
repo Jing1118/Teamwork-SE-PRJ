@@ -1,0 +1,621 @@
+{
+ "mode": "generic",
+ "version": "DESIGN-SPEC-GENERIC-V1",
+ "generated_at": "2026-12-29 19:16:56",
+ "project": {
+  "name": "高校实验室设备报修与巡检系统",
+  "goal": "按《高校实验室设备报修与巡检系统》评审出的功能点生成业务应用，覆盖：故障报修工单、实验设备台账、例行安全巡检",
+  "users": [
+   "本地用户"
+  ],
+  "scope_note": "离线规则引擎按 SRS 的 FR 描述/流程/业务规则/验收标准生成实体、业务动作与页面；不是通用 CRUD 模板。"
+ },
+ "design_profile": {
+  "archetype": "kanban_ticket",
+  "benchmark": "对标 Jira / Linear / 飞书项目工单看板",
+  "layout_mode": "pro_sidebar",
+  "primary_view": "kanban",
+  "view_label": "状态看板视图",
+  "hero_tagline": "按处理状态分列泳道看板 + 优先级徽标与一键流转"
+ },
+ "seed_data": {
+  "repair_order": [
+   {
+    "device_name": "高精度数字示波器",
+    "reporter": "张明远",
+    "description": "开机后屏幕无信号输出，需排查电源模块",
+    "urgency": "高",
+    "status": "待受理"
+   },
+   {
+    "device_name": "高速冷冻离心机",
+    "reporter": "林思琪",
+    "description": "高转速运行存在异常震动，需校准轴承",
+    "urgency": "中",
+    "status": "维修中"
+   },
+   {
+    "device_name": "傅里叶红外光谱仪",
+    "reporter": "王建华",
+    "description": "传感器读数漂移，需重新标定",
+    "urgency": "低",
+    "status": "已完成"
+   }
+  ],
+  "equipment": [
+   {
+    "device_name": "高精度数字示波器",
+    "asset_code": "LAB-2026-001",
+    "lab_name": "电子信息工程实验室 205",
+    "status": "正常运行"
+   },
+   {
+    "device_name": "高速冷冻离心机",
+    "asset_code": "LAB-2026-002",
+    "lab_name": "生物化工实验室 108",
+    "status": "待维修"
+   },
+   {
+    "device_name": "傅里叶红外光谱仪",
+    "asset_code": "LAB-2026-003",
+    "lab_name": "智能控制实验室 302",
+    "status": "已报废"
+   }
+  ],
+  "inspection": [
+   {
+    "lab_name": "电子信息工程实验室 205",
+    "inspector": "张明远",
+    "inspect_date": "2026-12-20",
+    "status": "正常"
+   },
+   {
+    "lab_name": "生物化工实验室 108",
+    "inspector": "林思琪",
+    "inspect_date": "2026-12-21",
+    "status": "发现隐患"
+   },
+   {
+    "lab_name": "智能控制实验室 302",
+    "inspector": "王建华",
+    "inspect_date": "2026-12-22",
+    "status": "已整改"
+   }
+  ]
+ },
+ "stack": {
+  "backend": "python-stdlib",
+  "db": "sqlite3",
+  "frontend": "vanilla-js",
+  "deps": []
+ },
+ "auth": false,
+ "features": [
+  {
+   "key": "repair_order",
+   "label": "故障报修工单",
+   "entity": "repair_order",
+   "desc": "字段：故障设备、报修人、故障描述、紧急程度、状态；提交报修与完工验收",
+   "business_rules": [
+    "输入合法性校验通过后才执行「故障报修工单」业务处理"
+   ],
+   "acceptance": [
+    "字段：故障设备、报修人、故障描述、紧急程度、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "device_name",
+     "label": "故障设备",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "reporter",
+     "label": "报修人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "description",
+     "label": "故障描述",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "name": "urgency",
+     "label": "紧急程度",
+     "type": "select",
+     "required": false,
+     "options": [
+      "高",
+      "中",
+      "低"
+     ]
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "待受理",
+      "维修中",
+      "已完成",
+      "已取消"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "提交报修",
+     "method": "POST",
+     "path": "/api/repair_order/submit",
+     "desc": "提交故障报修工单并自动进入待受理队列。",
+     "inputs": [
+      "device_name",
+      "reporter",
+      "description",
+      "urgency",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "完工验收",
+     "method": "PUT",
+     "path": "/api/repair_order/finish/<id>",
+     "desc": "确认维修完工并将工单状态流转为已完成。",
+     "inputs": []
+    }
+   ]
+  },
+  {
+   "key": "equipment",
+   "label": "实验设备台账",
+   "entity": "equipment",
+   "desc": "字段：设备名称、编号、所属实验室、状态；按需求免登录直达查询设备",
+   "business_rules": [
+    "输入合法性校验通过后才执行「实验设备台账」业务处理"
+   ],
+   "acceptance": [
+    "字段：设备名称、编号、所属实验室、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "device_name",
+     "label": "设备名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "asset_code",
+     "label": "编号",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "lab_name",
+     "label": "所属实验室",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "正常运行",
+      "待维修",
+      "已报废"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "查询设备",
+     "method": "GET",
+     "path": "/api/equipment/search",
+     "desc": "按设备名称、编号或所属实验室快速模糊查询台账。",
+     "inputs": [
+      "device_name",
+      "asset_code",
+      "lab_name"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "inspection",
+   "label": "例行安全巡检",
+   "entity": "inspection",
+   "desc": "字段：实验室、巡检人、巡检日期、状态；提交巡检结论",
+   "business_rules": [
+    "输入合法性校验通过后才执行「例行安全巡检」业务处理"
+   ],
+   "acceptance": [
+    "字段：实验室、巡检人、巡检日期、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "lab_name",
+     "label": "实验室",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "inspector",
+     "label": "巡检人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "inspect_date",
+     "label": "巡检日期",
+     "type": "date",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "正常",
+      "发现隐患",
+      "已整改"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "提交巡检",
+     "method": "POST",
+     "path": "/api/inspection/record",
+     "desc": "提交实验室安全巡检记录并保存巡检结论。",
+     "inputs": [
+      "lab_name",
+      "inspector",
+      "inspect_date",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "标记已整改",
+     "method": "PUT",
+     "path": "/api/inspection/rectify/<id>",
+     "desc": "将存在隐患的巡检记录状态更新为已整改。",
+     "inputs": []
+    }
+   ]
+  }
+ ],
+ "feature_keys": [
+  "repair_order",
+  "equipment",
+  "inspection"
+ ],
+ "entities": [
+  {
+   "name": "repair_order",
+   "table": "repair_order",
+   "desc": "故障报修工单",
+   "fields": [
+    {
+     "name": "device_name",
+     "label": "故障设备",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "reporter",
+     "label": "报修人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "description",
+     "label": "故障描述",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "name": "urgency",
+     "label": "紧急程度",
+     "type": "select",
+     "required": false,
+     "options": [
+      "高",
+      "中",
+      "低"
+     ]
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "待受理",
+      "维修中",
+      "已完成",
+      "已取消"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "equipment",
+   "table": "equipment",
+   "desc": "实验设备台账",
+   "fields": [
+    {
+     "name": "device_name",
+     "label": "设备名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "asset_code",
+     "label": "编号",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "lab_name",
+     "label": "所属实验室",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "正常运行",
+      "待维修",
+      "已报废"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inspection",
+   "table": "inspection",
+   "desc": "例行安全巡检",
+   "fields": [
+    {
+     "name": "lab_name",
+     "label": "实验室",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "inspector",
+     "label": "巡检人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "inspect_date",
+     "label": "巡检日期",
+     "type": "date",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "正常",
+      "发现隐患",
+      "已整改"
+     ]
+    }
+   ]
+  }
+ ],
+ "apis": [
+  {
+   "method": "GET",
+   "path": "/api/health",
+   "desc": "健康检查"
+  },
+  {
+   "method": "GET",
+   "path": "/api/meta",
+   "desc": "功能元信息"
+  },
+  {
+   "method": "GET",
+   "path": "/api/repair_order",
+   "desc": "故障报修工单 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/repair_order",
+   "desc": "故障报修工单 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/repair_order/<id>",
+   "desc": "故障报修工单 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/repair_order/<id>",
+   "desc": "故障报修工单 删除"
+  },
+  {
+   "method": "POST",
+   "path": "/api/repair_order/submit",
+   "desc": "提交报修"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/repair_order/finish/<id>",
+   "desc": "完工验收"
+  },
+  {
+   "method": "GET",
+   "path": "/api/equipment",
+   "desc": "实验设备台账 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/equipment",
+   "desc": "实验设备台账 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/equipment/<id>",
+   "desc": "实验设备台账 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/equipment/<id>",
+   "desc": "实验设备台账 删除"
+  },
+  {
+   "method": "GET",
+   "path": "/api/equipment/search",
+   "desc": "查询设备"
+  },
+  {
+   "method": "GET",
+   "path": "/api/inspection",
+   "desc": "例行安全巡检 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/inspection",
+   "desc": "例行安全巡检 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/inspection/<id>",
+   "desc": "例行安全巡检 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/inspection/<id>",
+   "desc": "例行安全巡检 删除"
+  },
+  {
+   "method": "POST",
+   "path": "/api/inspection/record",
+   "desc": "提交巡检"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/inspection/rectify/<id>",
+   "desc": "标记已整改"
+  }
+ ],
+ "pages": [
+  {
+   "name": "故障报修工单",
+   "route": "/#repair_order",
+   "desc": "字段：故障设备、报修人、故障描述、紧急程度、状态；提交报修与完工验收"
+  },
+  {
+   "name": "实验设备台账",
+   "route": "/#equipment",
+   "desc": "字段：设备名称、编号、所属实验室、状态；按需求免登录直达查询设备"
+  },
+  {
+   "name": "例行安全巡检",
+   "route": "/#inspection",
+   "desc": "字段：实验室、巡检人、巡检日期、状态；提交巡检结论"
+  }
+ ],
+ "files": [
+  {
+   "path": "main.py",
+   "responsibility": "启动入口"
+  },
+  {
+   "path": "app/db.py",
+   "responsibility": "SQLite 建表与通用 CRUD"
+  },
+  {
+   "path": "app/registry.py",
+   "responsibility": "路由注册"
+  },
+  {
+   "path": "app/server.py",
+   "responsibility": "HTTP 服务与静态文件"
+  },
+  {
+   "path": "web/index.html",
+   "responsibility": "通用数据管理界面"
+  },
+  {
+   "path": "web/app.js",
+   "responsibility": "通用前端逻辑"
+  },
+  {
+   "path": "web/style.css",
+   "responsibility": "样式"
+  },
+  {
+   "path": "app/features/repair_order.py",
+   "responsibility": "故障报修工单 自定义动作/校验"
+  },
+  {
+   "path": "app/features/equipment.py",
+   "responsibility": "实验设备台账 自定义动作/校验"
+  },
+  {
+   "path": "app/features/inspection.py",
+   "responsibility": "例行安全巡检 自定义动作/校验"
+  }
+ ],
+ "env": {
+  "python": ">=3.9",
+  "sqlite": "stdlib",
+  "ports": [
+   8080
+  ]
+ },
+ "test_plan": [
+  {
+   "feature": "repair_order",
+   "scope": "故障报修工单",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  },
+  {
+   "feature": "equipment",
+   "scope": "实验设备台账",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  },
+  {
+   "feature": "inspection",
+   "scope": "例行安全巡检",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  }
+ ],
+ "unsupported": [],
+ "source": "offline"
+}

@@ -1,0 +1,275 @@
+{
+ "project": "高校实验室设备报修与巡检系统",
+ "generated_at": "2026-12-29 19:21:46",
+ "spec_version": "DESIGN-SPEC-GENERIC-V1",
+ "entry": "main.py",
+ "run": "python main.py",
+ "mode": "generic",
+ "features": [
+  {
+   "key": "repair_order",
+   "label": "故障报修工单",
+   "entity": "repair_order",
+   "desc": "字段：故障设备、报修人、故障描述、紧急程度、状态；提交报修与完工验收",
+   "business_rules": [
+    "输入合法性校验通过后才执行「故障报修工单」业务处理"
+   ],
+   "acceptance": [
+    "字段：故障设备、报修人、故障描述、紧急程度、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "device_name",
+     "label": "故障设备",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "reporter",
+     "label": "报修人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "description",
+     "label": "故障描述",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "name": "urgency",
+     "label": "紧急程度",
+     "type": "select",
+     "required": false,
+     "options": [
+      "高",
+      "中",
+      "低"
+     ]
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "待受理",
+      "维修中",
+      "已完成",
+      "已取消"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "提交报修",
+     "method": "POST",
+     "path": "/api/repair_order/submit",
+     "desc": "提交故障报修工单并自动进入待受理队列。",
+     "inputs": [
+      "device_name",
+      "reporter",
+      "description",
+      "urgency",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "完工验收",
+     "method": "PUT",
+     "path": "/api/repair_order/finish/<id>",
+     "desc": "确认维修完工并将工单状态流转为已完成。",
+     "inputs": []
+    }
+   ]
+  },
+  {
+   "key": "equipment",
+   "label": "实验设备台账",
+   "entity": "equipment",
+   "desc": "字段：设备名称、编号、所属实验室、状态；按需求免登录直达查询设备",
+   "business_rules": [
+    "输入合法性校验通过后才执行「实验设备台账」业务处理"
+   ],
+   "acceptance": [
+    "字段：设备名称、编号、所属实验室、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "device_name",
+     "label": "设备名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "asset_code",
+     "label": "编号",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "lab_name",
+     "label": "所属实验室",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "正常运行",
+      "待维修",
+      "已报废"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "查询设备",
+     "method": "GET",
+     "path": "/api/equipment/search",
+     "desc": "按设备名称、编号或所属实验室快速模糊查询台账。",
+     "inputs": [
+      "device_name",
+      "asset_code",
+      "lab_name"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "inspection",
+   "label": "例行安全巡检",
+   "entity": "inspection",
+   "desc": "字段：实验室、巡检人、巡检日期、状态；提交巡检结论",
+   "business_rules": [
+    "输入合法性校验通过后才执行「例行安全巡检」业务处理"
+   ],
+   "acceptance": [
+    "字段：实验室、巡检人、巡检日期、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "lab_name",
+     "label": "实验室",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "inspector",
+     "label": "巡检人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "inspect_date",
+     "label": "巡检日期",
+     "type": "date",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "正常",
+      "发现隐患",
+      "已整改"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "提交巡检",
+     "method": "POST",
+     "path": "/api/inspection/record",
+     "desc": "提交实验室安全巡检记录并保存巡检结论。",
+     "inputs": [
+      "lab_name",
+      "inspector",
+      "inspect_date",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "标记已整改",
+     "method": "PUT",
+     "path": "/api/inspection/rectify/<id>",
+     "desc": "将存在隐患的巡检记录状态更新为已整改。",
+     "inputs": []
+    }
+   ]
+  }
+ ],
+ "feature_keys": [
+  "repair_order",
+  "equipment",
+  "inspection"
+ ],
+ "modules": [
+  {
+   "path": "app/__init__.py",
+   "lines": 3
+  },
+  {
+   "path": "app/db.py",
+   "lines": 395
+  },
+  {
+   "path": "app/registry.py",
+   "lines": 49
+  },
+  {
+   "path": "app/server.py",
+   "lines": 289
+  },
+  {
+   "path": "app/features/__init__.py",
+   "lines": 2
+  },
+  {
+   "path": "app/features/equipment.py",
+   "lines": 68
+  },
+  {
+   "path": "app/features/inspection.py",
+   "lines": 75
+  },
+  {
+   "path": "app/features/repair_order.py",
+   "lines": 75
+  }
+ ],
+ "tests": [
+  "test_T_1.py",
+  "test_T_2.py",
+  "test_T_3.py",
+  "test_acceptance.py",
+  "test_integration.py",
+  "test_negative.py",
+  "test_nonfunctional.py",
+  "test_usability.py"
+ ],
+ "tasks": [],
+ "issue_count": 0,
+ "issues": [],
+ "issue_verdict": {
+  "total": 0,
+  "by_class": {},
+  "by_level": {},
+  "runtime_blockers": 0,
+  "blocking": false,
+  "policy": "只有 runtime 类 blocker 阻塞收敛；spec 类属规格描述缺失，advisory 类属证据不足未核查，均如实入台账但不卡任务图"
+ }
+}

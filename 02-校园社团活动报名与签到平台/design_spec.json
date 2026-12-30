@@ -1,0 +1,735 @@
+{
+ "mode": "generic",
+ "version": "DESIGN-SPEC-GENERIC-V1",
+ "generated_at": "2026-12-29 19:10:41",
+ "project": {
+  "name": "校园社团活动报名与签到平台",
+  "goal": "按《校园社团活动报名与签到平台》评审出的功能点生成业务应用，覆盖：学生账号登录注册、社团活动管理、活动报名记录、消息通知中心",
+  "users": [
+   "本地用户"
+  ],
+  "scope_note": "离线规则引擎按 SRS 的 FR 描述/流程/业务规则/验收标准生成实体、业务动作与页面；不是通用 CRUD 模板。"
+ },
+ "design_profile": {
+  "archetype": "card_feed",
+  "benchmark": "对标豆瓣 / Eventbrite / 小红书等成熟内容与活动门户",
+  "layout_mode": "top_bar",
+  "primary_view": "cards",
+  "view_label": "精选卡片视图",
+  "hero_tagline": "顶部导航 + 分类筛选 + 富信息业务卡片流与快捷操作"
+ },
+ "seed_data": {
+  "activity": [
+   {
+    "title": "AI 创新实验室招新宣讲",
+    "location": "8F 中区",
+    "start_time": "2026-12-20 09:00:00",
+    "capacity": 12,
+    "status": "报名中"
+   },
+   {
+    "title": "Python 工程实战工作坊",
+    "location": "10F 西区",
+    "start_time": "2026-12-21 12:00:00",
+    "capacity": 28,
+    "status": "进行中"
+   },
+   {
+    "title": "开源硬件创客沙龙",
+    "location": "实验楼 A205",
+    "start_time": "2026-12-22 15:00:00",
+    "capacity": 45,
+    "status": "已结束"
+   }
+  ],
+  "registration": [
+   {
+    "title": "AI 创新实验室招新宣讲",
+    "applicant": "张明远",
+    "register_date": "2026-12-20",
+    "status": "已报名"
+   },
+   {
+    "title": "Python 工程实战工作坊",
+    "applicant": "林思琪",
+    "register_date": "2026-12-21",
+    "status": "已取消"
+   },
+   {
+    "title": "开源硬件创客沙龙",
+    "applicant": "王建华",
+    "register_date": "2026-12-22",
+    "status": "已报名"
+   }
+  ],
+  "notice": [
+   {
+    "title": "活动即将开始提醒",
+    "recipient": "张明远",
+    "content": "您报名的活动将于明日 09:00 准时开始，请提前签到入场。",
+    "status": "未读"
+   },
+   {
+    "title": "活动地点变更通知",
+    "recipient": "林思琪",
+    "content": "活动地点已调整至实验楼 A205，请注意查收。",
+    "status": "已读"
+   },
+   {
+    "title": "报名审核通过通知",
+    "recipient": "王建华",
+    "content": "您提交的申请已审核通过，欢迎按时参加。",
+    "status": "未读"
+   }
+  ]
+ },
+ "stack": {
+  "backend": "python-stdlib",
+  "db": "sqlite3",
+  "frontend": "vanilla-js",
+  "deps": []
+ },
+ "auth": true,
+ "features": [
+  {
+   "key": "user",
+   "label": "学生账号登录注册",
+   "entity": "user",
+   "desc": "字段：学号、密码、角色；支持注册与登录",
+   "business_rules": [
+    "输入合法性校验通过后才执行「学生账号登录注册」业务处理"
+   ],
+   "acceptance": [
+    "正确密码登录成功并返回角色",
+    "错误密码连续失败要被拒绝"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "student_id",
+     "label": "学号",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "password",
+     "label": "密码",
+     "type": "password",
+     "required": true
+    },
+    {
+     "name": "role",
+     "label": "角色",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "登录校验",
+     "method": "POST",
+     "path": "/api/user/login",
+     "desc": "按账号查单条用户并校验密码，错误密码返回 401。",
+     "inputs": [
+      "student_id",
+      "password"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "注册用户",
+     "method": "POST",
+     "path": "/api/user/register",
+     "desc": "校验账号唯一性与密码规则后写入用户记录。",
+     "inputs": [
+      "student_id",
+      "password"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "activity",
+   "label": "社团活动管理",
+   "entity": "activity",
+   "desc": "字段：活动标题、地点、开始时间、人数容量、状态；发布与管理活动",
+   "business_rules": [
+    "输入合法性校验通过后才执行「社团活动管理」业务处理"
+   ],
+   "acceptance": [
+    "字段：活动标题、地点、开始时间、人数容量、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "title",
+     "label": "活动标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "location",
+     "label": "地点",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "start_time",
+     "label": "开始时间",
+     "type": "datetime",
+     "required": false
+    },
+    {
+     "name": "capacity",
+     "label": "人数容量",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "报名中",
+      "进行中",
+      "已结束",
+      "已取消"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "发布活动",
+     "method": "POST",
+     "path": "/api/activity/create",
+     "desc": "发布新的社团活动并默认置为报名中。",
+     "inputs": [
+      "title",
+      "location",
+      "start_time",
+      "capacity",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "取消活动",
+     "method": "PUT",
+     "path": "/api/activity/cancel/<id>",
+     "desc": "将指定活动状态置为已取消。",
+     "inputs": []
+    }
+   ]
+  },
+  {
+   "key": "registration",
+   "label": "活动报名记录",
+   "entity": "registration",
+   "desc": "字段：活动标题、申请人、报名日期、状态；管理报名记录",
+   "business_rules": [
+    "输入合法性校验通过后才执行「活动报名记录」业务处理"
+   ],
+   "acceptance": [
+    "字段：活动标题、申请人、报名日期、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "title",
+     "label": "活动标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "applicant",
+     "label": "申请人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "register_date",
+     "label": "报名日期",
+     "type": "date",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "已报名",
+      "已取消"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "提交报名",
+     "method": "POST",
+     "path": "/api/registration/submit",
+     "desc": "登记活动报名并写入有效报名记录。",
+     "inputs": [
+      "title",
+      "applicant",
+      "register_date",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "取消报名",
+     "method": "PUT",
+     "path": "/api/registration/cancel/<id>",
+     "desc": "取消报名并将记录状态流转为已取消。",
+     "inputs": []
+    }
+   ]
+  },
+  {
+   "key": "notice",
+   "label": "消息通知中心",
+   "entity": "notice",
+   "desc": "字段：通知标题、接收人、内容、状态；发送与标记已读",
+   "business_rules": [
+    "输入合法性校验通过后才执行「消息通知中心」业务处理"
+   ],
+   "acceptance": [
+    "字段：通知标题、接收人、内容、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "title",
+     "label": "通知标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "recipient",
+     "label": "接收人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "content",
+     "label": "内容",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "未读",
+      "已读"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "标记已读",
+     "method": "PUT",
+     "path": "/api/notice/read/<id>",
+     "desc": "按通知 id 将状态更新为已读。",
+     "inputs": []
+    }
+   ]
+  }
+ ],
+ "feature_keys": [
+  "user",
+  "activity",
+  "registration",
+  "notice"
+ ],
+ "entities": [
+  {
+   "name": "user",
+   "table": "user",
+   "desc": "学生账号登录注册",
+   "fields": [
+    {
+     "name": "student_id",
+     "label": "学号",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "password",
+     "label": "密码",
+     "type": "password",
+     "required": true
+    },
+    {
+     "name": "role",
+     "label": "角色",
+     "type": "text",
+     "required": false
+    }
+   ]
+  },
+  {
+   "name": "activity",
+   "table": "activity",
+   "desc": "社团活动管理",
+   "fields": [
+    {
+     "name": "title",
+     "label": "活动标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "location",
+     "label": "地点",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "start_time",
+     "label": "开始时间",
+     "type": "datetime",
+     "required": false
+    },
+    {
+     "name": "capacity",
+     "label": "人数容量",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "报名中",
+      "进行中",
+      "已结束",
+      "已取消"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "registration",
+   "table": "registration",
+   "desc": "活动报名记录",
+   "fields": [
+    {
+     "name": "title",
+     "label": "活动标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "applicant",
+     "label": "申请人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "register_date",
+     "label": "报名日期",
+     "type": "date",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "已报名",
+      "已取消"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "notice",
+   "table": "notice",
+   "desc": "消息通知中心",
+   "fields": [
+    {
+     "name": "title",
+     "label": "通知标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "recipient",
+     "label": "接收人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "content",
+     "label": "内容",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "未读",
+      "已读"
+     ]
+    }
+   ]
+  }
+ ],
+ "apis": [
+  {
+   "method": "GET",
+   "path": "/api/health",
+   "desc": "健康检查"
+  },
+  {
+   "method": "GET",
+   "path": "/api/meta",
+   "desc": "功能元信息"
+  },
+  {
+   "method": "GET",
+   "path": "/api/user",
+   "desc": "学生账号登录注册 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/user",
+   "desc": "学生账号登录注册 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/user/<id>",
+   "desc": "学生账号登录注册 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/user/<id>",
+   "desc": "学生账号登录注册 删除"
+  },
+  {
+   "method": "POST",
+   "path": "/api/user/login",
+   "desc": "登录校验"
+  },
+  {
+   "method": "POST",
+   "path": "/api/user/register",
+   "desc": "注册用户"
+  },
+  {
+   "method": "GET",
+   "path": "/api/activity",
+   "desc": "社团活动管理 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/activity",
+   "desc": "社团活动管理 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/activity/<id>",
+   "desc": "社团活动管理 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/activity/<id>",
+   "desc": "社团活动管理 删除"
+  },
+  {
+   "method": "POST",
+   "path": "/api/activity/create",
+   "desc": "发布活动"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/activity/cancel/<id>",
+   "desc": "取消活动"
+  },
+  {
+   "method": "GET",
+   "path": "/api/registration",
+   "desc": "活动报名记录 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/registration",
+   "desc": "活动报名记录 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/registration/<id>",
+   "desc": "活动报名记录 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/registration/<id>",
+   "desc": "活动报名记录 删除"
+  },
+  {
+   "method": "POST",
+   "path": "/api/registration/submit",
+   "desc": "提交报名"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/registration/cancel/<id>",
+   "desc": "取消报名"
+  },
+  {
+   "method": "GET",
+   "path": "/api/notice",
+   "desc": "消息通知中心 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/notice",
+   "desc": "消息通知中心 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/notice/<id>",
+   "desc": "消息通知中心 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/notice/<id>",
+   "desc": "消息通知中心 删除"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/notice/read/<id>",
+   "desc": "标记已读"
+  }
+ ],
+ "pages": [
+  {
+   "name": "学生账号登录注册",
+   "route": "/#user",
+   "desc": "字段：学号、密码、角色；支持注册与登录"
+  },
+  {
+   "name": "社团活动管理",
+   "route": "/#activity",
+   "desc": "字段：活动标题、地点、开始时间、人数容量、状态；发布与管理活动"
+  },
+  {
+   "name": "活动报名记录",
+   "route": "/#registration",
+   "desc": "字段：活动标题、申请人、报名日期、状态；管理报名记录"
+  },
+  {
+   "name": "消息通知中心",
+   "route": "/#notice",
+   "desc": "字段：通知标题、接收人、内容、状态；发送与标记已读"
+  }
+ ],
+ "files": [
+  {
+   "path": "main.py",
+   "responsibility": "启动入口"
+  },
+  {
+   "path": "app/db.py",
+   "responsibility": "SQLite 建表与通用 CRUD"
+  },
+  {
+   "path": "app/registry.py",
+   "responsibility": "路由注册"
+  },
+  {
+   "path": "app/server.py",
+   "responsibility": "HTTP 服务与静态文件"
+  },
+  {
+   "path": "web/index.html",
+   "responsibility": "通用数据管理界面"
+  },
+  {
+   "path": "web/app.js",
+   "responsibility": "通用前端逻辑"
+  },
+  {
+   "path": "web/style.css",
+   "responsibility": "样式"
+  },
+  {
+   "path": "app/features/user.py",
+   "responsibility": "学生账号登录注册 自定义动作/校验"
+  },
+  {
+   "path": "app/features/activity.py",
+   "responsibility": "社团活动管理 自定义动作/校验"
+  },
+  {
+   "path": "app/features/registration.py",
+   "responsibility": "活动报名记录 自定义动作/校验"
+  },
+  {
+   "path": "app/features/notice.py",
+   "responsibility": "消息通知中心 自定义动作/校验"
+  }
+ ],
+ "env": {
+  "python": ">=3.9",
+  "sqlite": "stdlib",
+  "ports": [
+   8080
+  ]
+ },
+ "test_plan": [
+  {
+   "feature": "user",
+   "scope": "学生账号登录注册",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  },
+  {
+   "feature": "activity",
+   "scope": "社团活动管理",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  },
+  {
+   "feature": "registration",
+   "scope": "活动报名记录",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  },
+  {
+   "feature": "notice",
+   "scope": "消息通知中心",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  }
+ ],
+ "unsupported": [],
+ "source": "offline"
+}

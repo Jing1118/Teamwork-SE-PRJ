@@ -1,0 +1,267 @@
+{
+ "project": "企业客户关系与销售商机平台",
+ "generated_at": "2026-12-29 19:32:30",
+ "spec_version": "DESIGN-SPEC-GENERIC-V1",
+ "entry": "main.py",
+ "run": "python main.py",
+ "mode": "generic",
+ "features": [
+  {
+   "key": "customer",
+   "label": "客户档案管理",
+   "entity": "customer",
+   "desc": "字段：客户名称、联系人、行业分类、状态；无需登录直接管理企业客户",
+   "business_rules": [
+    "输入合法性校验通过后才执行「客户档案管理」业务处理"
+   ],
+   "acceptance": [
+    "字段：客户名称、联系人、行业分类、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "name",
+     "label": "客户名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "contact",
+     "label": "联系人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "category",
+     "label": "行业分类",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "潜在客户",
+      "跟进中",
+      "已签约",
+      "已流失"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "检索客户",
+     "method": "GET",
+     "path": "/api/customer/search",
+     "desc": "按客户名称、行业或状态模糊检索客户档案。",
+     "inputs": [
+      "name",
+      "category",
+      "status"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "order",
+   "label": "销售商机订单",
+   "entity": "order",
+   "desc": "字段：订单标题、客户名称、金额、状态；跟踪成交与回款进度",
+   "business_rules": [
+    "输入合法性校验通过后才执行「销售商机订单」业务处理"
+   ],
+   "acceptance": [
+    "字段：订单标题、客户名称、金额、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "title",
+     "label": "订单标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "name",
+     "label": "客户名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "amount",
+     "label": "金额",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "待跟进",
+      "报价中",
+      "已签约",
+      "已流失"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "新建商机订单",
+     "method": "POST",
+     "path": "/api/order/create",
+     "desc": "录入销售商机订单并默认置为待跟进。",
+     "inputs": [
+      "title",
+      "name",
+      "amount",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "确认签约成交",
+     "method": "PUT",
+     "path": "/api/order/win/<id>",
+     "desc": "将指定商机订单状态流转为已签约。",
+     "inputs": []
+    },
+    {
+     "key": "action",
+     "label": "查询商机订单",
+     "method": "GET",
+     "path": "/api/order/mine",
+     "desc": "按订单标题、客户名称或状态检索商机订单。",
+     "inputs": [
+      "title",
+      "name",
+      "status"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "dashboard",
+   "label": "运营业绩看板",
+   "entity": "dashboard",
+   "desc": "字段：指标名称、数值、分类、状态；查看业绩统计汇总",
+   "business_rules": [
+    "输入合法性校验通过后才执行「运营业绩看板」业务处理"
+   ],
+   "acceptance": [
+    "字段：指标名称、数值、分类、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "name",
+     "label": "指标名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "metric_value",
+     "label": "数值",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "category",
+     "label": "分类",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "进行中",
+      "已达标",
+      "需关注"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "统计汇总",
+     "method": "GET",
+     "path": "/api/dashboard/summary",
+     "desc": "按状态分组汇总数量并统计数值指标，返回可核验的统计结果。",
+     "inputs": [
+      "name",
+      "metric_value",
+      "category"
+     ]
+    }
+   ]
+  }
+ ],
+ "feature_keys": [
+  "customer",
+  "order",
+  "dashboard"
+ ],
+ "modules": [
+  {
+   "path": "app/__init__.py",
+   "lines": 3
+  },
+  {
+   "path": "app/db.py",
+   "lines": 395
+  },
+  {
+   "path": "app/registry.py",
+   "lines": 49
+  },
+  {
+   "path": "app/server.py",
+   "lines": 289
+  },
+  {
+   "path": "app/features/__init__.py",
+   "lines": 2
+  },
+  {
+   "path": "app/features/customer.py",
+   "lines": 68
+  },
+  {
+   "path": "app/features/dashboard.py",
+   "lines": 75
+  },
+  {
+   "path": "app/features/order.py",
+   "lines": 104
+  }
+ ],
+ "tests": [
+  "test_T_1.py",
+  "test_T_2.py",
+  "test_T_3.py",
+  "test_acceptance.py",
+  "test_integration.py",
+  "test_negative.py",
+  "test_nonfunctional.py",
+  "test_usability.py"
+ ],
+ "tasks": [],
+ "issue_count": 0,
+ "issues": [],
+ "issue_verdict": {
+  "total": 0,
+  "by_class": {},
+  "by_level": {},
+  "runtime_blockers": 0,
+  "blocking": false,
+  "policy": "只有 runtime 类 blocker 阻塞收敛；spec 类属规格描述缺失，advisory 类属证据不足未核查，均如实入台账但不卡任务图"
+ }
+}

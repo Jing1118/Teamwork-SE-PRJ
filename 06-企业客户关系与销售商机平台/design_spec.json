@@ -1,0 +1,600 @@
+{
+ "mode": "generic",
+ "version": "DESIGN-SPEC-GENERIC-V1",
+ "generated_at": "2026-12-29 19:28:32",
+ "project": {
+  "name": "企业客户关系与销售商机平台",
+  "goal": "按《企业客户关系与销售商机平台》评审出的功能点生成业务应用，覆盖：客户档案管理、销售商机订单、运营业绩看板",
+  "users": [
+   "本地用户"
+  ],
+  "scope_note": "离线规则引擎按 SRS 的 FR 描述/流程/业务规则/验收标准生成实体、业务动作与页面；不是通用 CRUD 模板。"
+ },
+ "design_profile": {
+  "archetype": "saas_admin",
+  "benchmark": "对标 Ant Design Pro / 飞书企业管理后台",
+  "layout_mode": "pro_sidebar",
+  "primary_view": "table",
+  "view_label": "专业台账视图",
+  "hero_tagline": "指标概览 + 多维筛选工具栏 + 现代数据台账与交互图表"
+ },
+ "seed_data": {
+  "customer": [
+   {
+    "name": "星云智能科技有限公司",
+    "contact": "张明远",
+    "category": "人工智能",
+    "status": "潜在客户"
+   },
+   {
+    "name": "华创数字能源集团",
+    "contact": "林思琪",
+    "category": "智能制造",
+    "status": "跟进中"
+   },
+   {
+    "name": "蓝鲸数据服务有限公司",
+    "contact": "王建华",
+    "category": "企业服务",
+    "status": "已签约"
+   }
+  ],
+  "order": [
+   {
+    "title": "年度智慧园区升级采购项目",
+    "name": "星云智能科技有限公司",
+    "amount": 12,
+    "status": "待跟进"
+   },
+   {
+    "title": "企业数据中台订阅服务",
+    "name": "华创数字能源集团",
+    "amount": 28,
+    "status": "报价中"
+   },
+   {
+    "title": "AI 客服坐席扩容订单",
+    "name": "蓝鲸数据服务有限公司",
+    "amount": 45,
+    "status": "已签约"
+   }
+  ],
+  "dashboard": [
+   {
+    "name": "本月新增活跃客户数",
+    "metric_value": 12,
+    "category": "人工智能",
+    "status": "进行中"
+   },
+   {
+    "name": "季度商机签约转化率(%)",
+    "metric_value": 28,
+    "category": "智能制造",
+    "status": "已达标"
+   },
+   {
+    "name": "客户续约满意度评分",
+    "metric_value": 45,
+    "category": "企业服务",
+    "status": "需关注"
+   }
+  ]
+ },
+ "stack": {
+  "backend": "python-stdlib",
+  "db": "sqlite3",
+  "frontend": "vanilla-js",
+  "deps": []
+ },
+ "auth": false,
+ "features": [
+  {
+   "key": "customer",
+   "label": "客户档案管理",
+   "entity": "customer",
+   "desc": "字段：客户名称、联系人、行业分类、状态；无需登录直接管理企业客户",
+   "business_rules": [
+    "输入合法性校验通过后才执行「客户档案管理」业务处理"
+   ],
+   "acceptance": [
+    "字段：客户名称、联系人、行业分类、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "name",
+     "label": "客户名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "contact",
+     "label": "联系人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "category",
+     "label": "行业分类",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "潜在客户",
+      "跟进中",
+      "已签约",
+      "已流失"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "检索客户",
+     "method": "GET",
+     "path": "/api/customer/search",
+     "desc": "按客户名称、行业或状态模糊检索客户档案。",
+     "inputs": [
+      "name",
+      "category",
+      "status"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "order",
+   "label": "销售商机订单",
+   "entity": "order",
+   "desc": "字段：订单标题、客户名称、金额、状态；跟踪成交与回款进度",
+   "business_rules": [
+    "输入合法性校验通过后才执行「销售商机订单」业务处理"
+   ],
+   "acceptance": [
+    "字段：订单标题、客户名称、金额、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "title",
+     "label": "订单标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "name",
+     "label": "客户名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "amount",
+     "label": "金额",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "待跟进",
+      "报价中",
+      "已签约",
+      "已流失"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "新建商机订单",
+     "method": "POST",
+     "path": "/api/order/create",
+     "desc": "录入销售商机订单并默认置为待跟进。",
+     "inputs": [
+      "title",
+      "name",
+      "amount",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "确认签约成交",
+     "method": "PUT",
+     "path": "/api/order/win/<id>",
+     "desc": "将指定商机订单状态流转为已签约。",
+     "inputs": []
+    },
+    {
+     "key": "action",
+     "label": "查询商机订单",
+     "method": "GET",
+     "path": "/api/order/mine",
+     "desc": "按订单标题、客户名称或状态检索商机订单。",
+     "inputs": [
+      "title",
+      "name",
+      "status"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "dashboard",
+   "label": "运营业绩看板",
+   "entity": "dashboard",
+   "desc": "字段：指标名称、数值、分类、状态；查看业绩统计汇总",
+   "business_rules": [
+    "输入合法性校验通过后才执行「运营业绩看板」业务处理"
+   ],
+   "acceptance": [
+    "字段：指标名称、数值、分类、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "name",
+     "label": "指标名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "metric_value",
+     "label": "数值",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "category",
+     "label": "分类",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "进行中",
+      "已达标",
+      "需关注"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "统计汇总",
+     "method": "GET",
+     "path": "/api/dashboard/summary",
+     "desc": "按状态分组汇总数量并统计数值指标，返回可核验的统计结果。",
+     "inputs": [
+      "name",
+      "metric_value",
+      "category"
+     ]
+    }
+   ]
+  }
+ ],
+ "feature_keys": [
+  "customer",
+  "order",
+  "dashboard"
+ ],
+ "entities": [
+  {
+   "name": "customer",
+   "table": "customer",
+   "desc": "客户档案管理",
+   "fields": [
+    {
+     "name": "name",
+     "label": "客户名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "contact",
+     "label": "联系人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "category",
+     "label": "行业分类",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "潜在客户",
+      "跟进中",
+      "已签约",
+      "已流失"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "order",
+   "table": "order",
+   "desc": "销售商机订单",
+   "fields": [
+    {
+     "name": "title",
+     "label": "订单标题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "name",
+     "label": "客户名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "amount",
+     "label": "金额",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "待跟进",
+      "报价中",
+      "已签约",
+      "已流失"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dashboard",
+   "table": "dashboard",
+   "desc": "运营业绩看板",
+   "fields": [
+    {
+     "name": "name",
+     "label": "指标名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "metric_value",
+     "label": "数值",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "category",
+     "label": "分类",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "进行中",
+      "已达标",
+      "需关注"
+     ]
+    }
+   ]
+  }
+ ],
+ "apis": [
+  {
+   "method": "GET",
+   "path": "/api/health",
+   "desc": "健康检查"
+  },
+  {
+   "method": "GET",
+   "path": "/api/meta",
+   "desc": "功能元信息"
+  },
+  {
+   "method": "GET",
+   "path": "/api/customer",
+   "desc": "客户档案管理 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/customer",
+   "desc": "客户档案管理 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/customer/<id>",
+   "desc": "客户档案管理 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/customer/<id>",
+   "desc": "客户档案管理 删除"
+  },
+  {
+   "method": "GET",
+   "path": "/api/customer/search",
+   "desc": "检索客户"
+  },
+  {
+   "method": "GET",
+   "path": "/api/order",
+   "desc": "销售商机订单 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/order",
+   "desc": "销售商机订单 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/order/<id>",
+   "desc": "销售商机订单 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/order/<id>",
+   "desc": "销售商机订单 删除"
+  },
+  {
+   "method": "POST",
+   "path": "/api/order/create",
+   "desc": "新建商机订单"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/order/win/<id>",
+   "desc": "确认签约成交"
+  },
+  {
+   "method": "GET",
+   "path": "/api/order/mine",
+   "desc": "查询商机订单"
+  },
+  {
+   "method": "GET",
+   "path": "/api/dashboard",
+   "desc": "运营业绩看板 列表"
+  },
+  {
+   "method": "POST",
+   "path": "/api/dashboard",
+   "desc": "运营业绩看板 新增"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/dashboard/<id>",
+   "desc": "运营业绩看板 修改"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/dashboard/<id>",
+   "desc": "运营业绩看板 删除"
+  },
+  {
+   "method": "GET",
+   "path": "/api/dashboard/summary",
+   "desc": "统计汇总"
+  }
+ ],
+ "pages": [
+  {
+   "name": "客户档案管理",
+   "route": "/#customer",
+   "desc": "字段：客户名称、联系人、行业分类、状态；无需登录直接管理企业客户"
+  },
+  {
+   "name": "销售商机订单",
+   "route": "/#order",
+   "desc": "字段：订单标题、客户名称、金额、状态；跟踪成交与回款进度"
+  },
+  {
+   "name": "运营业绩看板",
+   "route": "/#dashboard",
+   "desc": "字段：指标名称、数值、分类、状态；查看业绩统计汇总"
+  }
+ ],
+ "files": [
+  {
+   "path": "main.py",
+   "responsibility": "启动入口"
+  },
+  {
+   "path": "app/db.py",
+   "responsibility": "SQLite 建表与通用 CRUD"
+  },
+  {
+   "path": "app/registry.py",
+   "responsibility": "路由注册"
+  },
+  {
+   "path": "app/server.py",
+   "responsibility": "HTTP 服务与静态文件"
+  },
+  {
+   "path": "web/index.html",
+   "responsibility": "通用数据管理界面"
+  },
+  {
+   "path": "web/app.js",
+   "responsibility": "通用前端逻辑"
+  },
+  {
+   "path": "web/style.css",
+   "responsibility": "样式"
+  },
+  {
+   "path": "app/features/customer.py",
+   "responsibility": "客户档案管理 自定义动作/校验"
+  },
+  {
+   "path": "app/features/order.py",
+   "responsibility": "销售商机订单 自定义动作/校验"
+  },
+  {
+   "path": "app/features/dashboard.py",
+   "responsibility": "运营业绩看板 自定义动作/校验"
+  }
+ ],
+ "env": {
+  "python": ">=3.9",
+  "sqlite": "stdlib",
+  "ports": [
+   8080
+  ]
+ },
+ "test_plan": [
+  {
+   "feature": "customer",
+   "scope": "客户档案管理",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  },
+  {
+   "feature": "order",
+   "scope": "销售商机订单",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  },
+  {
+   "feature": "dashboard",
+   "scope": "运营业绩看板",
+   "cases": [
+    "新增",
+    "列表",
+    "删除"
+   ]
+  }
+ ],
+ "unsupported": [],
+ "source": "offline"
+}

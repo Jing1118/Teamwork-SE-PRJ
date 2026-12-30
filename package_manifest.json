@@ -1,0 +1,150 @@
+{
+  "generated_at": "2026-12-29 20:15:11",
+  "all_passed": true,
+  "projects": [
+    {
+      "pkg_name": "01-校园二手书交易与借阅平台",
+      "slug": "01_campus_books",
+      "archetype": "card_feed",
+      "layout_mode": "top_bar",
+      "auth": true,
+      "features": [
+        "用户登录与注册",
+        "精选图书馆藏",
+        "借阅与归还管理",
+        "二手书交易订单"
+      ],
+      "actions_count": 8,
+      "unittest_ok": true,
+      "unittest_count": 21,
+      "deep_semantics_ok": true,
+      "deep_semantics_errs": [],
+      "browser_ok": true,
+      "no_resurrect_ok": true,
+      "all_passed": true,
+      "zip_file": "01-校园二手书交易与借阅平台.zip",
+      "files_count": 31,
+      "zip_bytes": 68139
+    },
+    {
+      "pkg_name": "02-校园社团活动报名与签到平台",
+      "slug": "02_club_events",
+      "archetype": "card_feed",
+      "layout_mode": "top_bar",
+      "auth": true,
+      "features": [
+        "学生账号登录注册",
+        "社团活动管理",
+        "活动报名记录",
+        "消息通知中心"
+      ],
+      "actions_count": 7,
+      "unittest_ok": true,
+      "unittest_count": 21,
+      "deep_semantics_ok": true,
+      "deep_semantics_errs": [],
+      "browser_ok": true,
+      "no_resurrect_ok": true,
+      "all_passed": true,
+      "zip_file": "02-校园社团活动报名与签到平台.zip",
+      "files_count": 31,
+      "zip_bytes": 67304
+    },
+    {
+      "pkg_name": "03-高校实验室设备报修与巡检系统",
+      "slug": "03_lab_repair",
+      "archetype": "kanban_ticket",
+      "layout_mode": "pro_sidebar",
+      "auth": false,
+      "features": [
+        "故障报修工单",
+        "实验设备台账",
+        "例行安全巡检"
+      ],
+      "actions_count": 5,
+      "unittest_ok": true,
+      "unittest_count": 19,
+      "deep_semantics_ok": true,
+      "deep_semantics_errs": [],
+      "browser_ok": true,
+      "no_resurrect_ok": true,
+      "all_passed": true,
+      "zip_file": "03-高校实验室设备报修与巡检系统.zip",
+      "files_count": 29,
+      "zip_bytes": 63004
+    },
+    {
+      "pkg_name": "04-研发团队敏捷任务与缺陷看板",
+      "slug": "04_agile_kanban",
+      "archetype": "kanban_ticket",
+      "layout_mode": "pro_sidebar",
+      "auth": true,
+      "features": [
+        "研发成员登录",
+        "迭代任务看板",
+        "缺陷工单跟踪"
+      ],
+      "actions_count": 5,
+      "unittest_ok": true,
+      "unittest_count": 19,
+      "deep_semantics_ok": true,
+      "deep_semantics_errs": [],
+      "browser_ok": true,
+      "no_resurrect_ok": true,
+      "all_passed": true,
+      "zip_file": "04-研发团队敏捷任务与缺陷看板.zip",
+      "files_count": 29,
+      "zip_bytes": 62562
+    },
+    {
+      "pkg_name": "05-企业会议室预约与日程审批系统",
+      "slug": "05_meeting_booking",
+      "archetype": "calendar_booking",
+      "layout_mode": "pro_sidebar",
+      "auth": true,
+      "features": [
+        "员工账号登录",
+        "会议室空间资源",
+        "会议预约申请",
+        "日程审批流转"
+      ],
+      "actions_count": 6,
+      "unittest_ok": true,
+      "unittest_count": 21,
+      "deep_semantics_ok": true,
+      "deep_semantics_errs": [],
+      "browser_ok": true,
+      "no_resurrect_ok": true,
+      "all_passed": true,
+      "zip_file": "05-企业会议室预约与日程审批系统.zip",
+      "files_count": 31,
+      "zip_bytes": 67518
+    },
+    {
+      "pkg_name": "06-企业客户关系与销售商机平台",
+      "slug": "06_crm_sales",
+      "archetype": "saas_admin",
+      "layout_mode": "pro_sidebar",
+      "auth": false,
+      "features": [
+        "客户档案管理",
+        "销售商机订单",
+        "运营业绩看板"
+      ],
+      "actions_count": 5,
+      "unittest_ok": true,
+      "unittest_count": 19,
+      "deep_semantics_ok": true,
+      "deep_semantics_errs": [],
+      "browser_ok": true,
+      "no_resurrect_ok": true,
+      "all_passed": true,
+      "zip_file": "06-企业客户关系与销售商机平台.zip",
+      "files_count": 29,
+      "zip_bytes": 62897
+    }
+  ],
+  "combined_zip": "六项目完整源码合集-新版.zip",
+  "combined_files_count": 180,
+  "combined_zip_bytes": 391314
+}

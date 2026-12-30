@@ -1,0 +1,57 @@
+{
+ "all_files_ai_authored": false,
+ "policy": "来源标注按交付包真实字节对齐：模型亲笔生成的文件保留 model/attempts；确定性降级或编排器后续矫正改写的文件标 deterministic-* / orchestrator",
+ "model": "glm-4-flash",
+ "files": {
+  "design_spec.json": {
+   "author": "design-spec",
+   "source": "generic_spec.py",
+   "model": "glm-4-flash",
+   "attempts": 1,
+   "sha256": "10fcc50358999b8f"
+  },
+  "web/index.html": {
+   "author": "llm",
+   "source": "ai_web.py",
+   "model": "deterministic-baseline",
+   "attempts": 0,
+   "sha256": "c7279d50a8f5e858"
+  },
+  "web/app.js": {
+   "author": "llm",
+   "source": "ai_web.py",
+   "model": "deterministic-baseline",
+   "attempts": 0,
+   "sha256": "d190393dc54bb921"
+  },
+  "web/style.css": {
+   "author": "llm",
+   "source": "ai_web.py",
+   "model": "deterministic-baseline",
+   "attempts": 0,
+   "sha256": "aac7f0797948477e"
+  },
+  "app/features/repair_order.py": {
+   "author": "llm",
+   "source": "generic_codegen.write_feature",
+   "model": "glm-4-flash",
+   "attempts": 1,
+   "sha256": "0c1bbaea9d6a747c"
+  },
+  "app/features/equipment.py": {
+   "author": "llm",
+   "source": "generic_codegen.write_feature",
+   "model": "glm-4-flash",
+   "attempts": 1,
+   "sha256": "de2bd82ff38b6467"
+  },
+  "app/features/inspection.py": {
+   "author": "llm",
+   "source": "generic_codegen.write_feature",
+   "model": "glm-4-flash",
+   "attempts": 1,
+   "sha256": "bfe7b34251aee376"
+  }
+ },
+ "patched_files": 1
+}

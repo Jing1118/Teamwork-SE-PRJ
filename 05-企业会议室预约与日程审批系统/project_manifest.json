@@ -1,0 +1,320 @@
+{
+ "project": "企业会议室预约与日程审批系统",
+ "generated_at": "2026-12-29 19:28:32",
+ "spec_version": "DESIGN-SPEC-GENERIC-V1",
+ "entry": "main.py",
+ "run": "python main.py",
+ "mode": "generic",
+ "features": [
+  {
+   "key": "user",
+   "label": "员工账号登录",
+   "entity": "user",
+   "desc": "字段：员工号、密码、部门；支持员工登录与注册",
+   "business_rules": [
+    "输入合法性校验通过后才执行「员工账号登录」业务处理"
+   ],
+   "acceptance": [
+    "正确密码登录成功并返回角色",
+    "错误密码连续失败要被拒绝"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "employee_id",
+     "label": "员工号",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "password",
+     "label": "密码",
+     "type": "password",
+     "required": true
+    },
+    {
+     "name": "department",
+     "label": "部门",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "登录校验",
+     "method": "POST",
+     "path": "/api/user/login",
+     "desc": "按账号查单条用户并校验密码，错误密码返回 401。",
+     "inputs": [
+      "employee_id",
+      "password"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "注册用户",
+     "method": "POST",
+     "path": "/api/user/register",
+     "desc": "校验账号唯一性与密码规则后写入用户记录。",
+     "inputs": [
+      "employee_id",
+      "password"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "meeting_room",
+   "label": "会议室空间资源",
+   "entity": "meeting_room",
+   "desc": "字段：会议室名称、所在楼层、容纳人数、状态；查看可用会议室",
+   "business_rules": [
+    "输入合法性校验通过后才执行「会议室空间资源」业务处理"
+   ],
+   "acceptance": [
+    "字段：会议室名称、所在楼层、容纳人数、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "name",
+     "label": "会议室名称",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "floor",
+     "label": "所在楼层",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "capacity",
+     "label": "容纳人数",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "可预约",
+      "使用中",
+      "维护中"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "查看可用",
+     "method": "GET",
+     "path": "/api/meeting_room/available",
+     "desc": "默认查询状态为可预约的空闲会议室，支持按名称或楼层筛选。",
+     "inputs": [
+      "name",
+      "floor",
+      "status"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "booking",
+   "label": "会议预约申请",
+   "entity": "booking",
+   "desc": "字段：会议室、申请人、会议主题、开始时间、状态；发起预约与取消预约",
+   "business_rules": [
+    "输入合法性校验通过后才执行「会议预约申请」业务处理"
+   ],
+   "acceptance": [
+    "字段：会议室、申请人、会议主题、开始时间、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "room_name",
+     "label": "会议室",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "applicant",
+     "label": "申请人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "topic",
+     "label": "会议主题",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "start_time",
+     "label": "开始时间",
+     "type": "datetime",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "待审批",
+      "已通过",
+      "已取消"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "发起预约",
+     "method": "POST",
+     "path": "/api/booking/reserve",
+     "desc": "提交会议室预约申请并写入日程排期（默认待审批）。",
+     "inputs": [
+      "room_name",
+      "applicant",
+      "topic",
+      "start_time",
+      "status"
+     ]
+    },
+    {
+     "key": "action",
+     "label": "取消预约",
+     "method": "PUT",
+     "path": "/api/booking/cancel/<id>",
+     "desc": "取消已有预约并释放对应空间时段。",
+     "inputs": []
+    }
+   ]
+  },
+  {
+   "key": "approval",
+   "label": "日程审批流转",
+   "entity": "approval",
+   "desc": "字段：会议主题、审批人、备注、状态；审批通过预约",
+   "business_rules": [
+    "输入合法性校验通过后才执行「日程审批流转」业务处理"
+   ],
+   "acceptance": [
+    "字段：会议主题、审批人、备注、状态"
+   ],
+   "review_notes": [],
+   "fields": [
+    {
+     "name": "topic",
+     "label": "会议主题",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "approver",
+     "label": "审批人",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "remark",
+     "label": "备注",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "name": "status",
+     "label": "状态",
+     "type": "select",
+     "required": false,
+     "options": [
+      "待审批",
+      "已通过",
+      "已取消"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "key": "action",
+     "label": "审批通过",
+     "method": "PUT",
+     "path": "/api/approval/approve/<id>",
+     "desc": "审批通过当前申请并将状态更新为已通过。",
+     "inputs": []
+    }
+   ]
+  }
+ ],
+ "feature_keys": [
+  "user",
+  "meeting_room",
+  "booking",
+  "approval"
+ ],
+ "modules": [
+  {
+   "path": "app/__init__.py",
+   "lines": 3
+  },
+  {
+   "path": "app/db.py",
+   "lines": 395
+  },
+  {
+   "path": "app/registry.py",
+   "lines": 49
+  },
+  {
+   "path": "app/server.py",
+   "lines": 289
+  },
+  {
+   "path": "app/features/__init__.py",
+   "lines": 2
+  },
+  {
+   "path": "app/features/approval.py",
+   "lines": 56
+  },
+  {
+   "path": "app/features/booking.py",
+   "lines": 75
+  },
+  {
+   "path": "app/features/meeting_room.py",
+   "lines": 70
+  },
+  {
+   "path": "app/features/user.py",
+   "lines": 90
+  }
+ ],
+ "tests": [
+  "test_T_1.py",
+  "test_T_2.py",
+  "test_T_3.py",
+  "test_T_4.py",
+  "test_acceptance.py",
+  "test_integration.py",
+  "test_negative.py",
+  "test_nonfunctional.py",
+  "test_usability.py"
+ ],
+ "tasks": [],
+ "issue_count": 0,
+ "issues": [],
+ "issue_verdict": {
+  "total": 0,
+  "by_class": {},
+  "by_level": {},
+  "runtime_blockers": 0,
+  "blocking": false,
+  "policy": "只有 runtime 类 blocker 阻塞收敛；spec 类属规格描述缺失，advisory 类属证据不足未核查，均如实入台账但不卡任务图"
+ }
+}
